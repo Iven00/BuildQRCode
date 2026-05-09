@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QR 隱身工作台</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+    <script src="src/app-core.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="controls" aria-labelledby="app-title">
+        <div class="brand-row">
+          <div class="mark" aria-hidden="true">QR</div>
+          <div>
+            <p class="eyebrow">Camouflage QR</p>
+            <h1 id="app-title">QR 隱身工作台</h1>
+          </div>
+        </div>
+
+        <label class="field field-large">
+          <span>貼上網址</span>
+          <textarea id="qrText" rows="3" placeholder="https://example.com">https://openai.com</textarea>
+        </label>
+
+        <label class="field upload-field">
+          <span>背景照片</span>
+          <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
+
+        <button id="autoPlaceBtn" class="secondary compact" type="button" disabled>自動找隱藏位置</button>
+
+        <fieldset class="control-group">
+          <legend>QR 形狀</legend>
+          <div class="segmented" role="radiogroup" aria-label="QR 形狀">
+            <label><input type="radio" name="shape" value="rounded" checked><span>圓角</span></label>
+            <label><input type="radio" name="shape" value="square"><span>方塊</span></label>
+            <label><input type="radio" name="shape" value="dot"><span>圓點</span></label>
+            <label><input type="radio" name="shape" value="diamond"><span>菱形</span></label>
+          </div>
+        </fieldset>
+
+        <div class="split-fields">
+          <label class="field">
+            <span>前景色</span>
+            <input id="fgColor" type="color" value="#211a1e">
+          </label>
+          <label class="field">
+            <span>背景色</span>
+            <input id="bgColor" type="color" value="#ffffff">
+          </label>
+        </div>
+
+        <label class="field upload-field">
+          <span>中間圖案</span>
+          <input id="logoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+        </label>
+
+        <div class="range-grid">
+          <label class="field">
+            <span>圖案大小 <output id="logoSizeLabel">22%</output></span>
+            <input id="logoScale" type="range" min="12" max="32" value="22">
+          </label>
+          <label class="field">
+            <span>QR 大小 <output id="qrAreaLabel">11.00%</output></span>
+            <input id="qrArea" type="range" min="0" max="100" step="1" value="11">
+          </label>
+          <label class="field">
+            <span>旋轉角度 <output id="rotationLabel">90°</output></span>
+            <input id="qrRotation" type="range" min="0" max="180" step="1" value="90">
+          </label>
+          <label class="field">
+            <span>透明度 <output id="opacityLabel">68%</output></span>
+            <input id="qrOpacity" type="range" min="50" max="100" step="1" value="68">
+          </label>
+          <label class="field">
+            <span>水平位置 <output id="xLabel">50%</output></span>
+            <input id="qrX" type="range" min="0" max="100" step="1" value="50">
+          </label>
+          <label class="field">
+            <span>垂直位置 <output id="yLabel">50%</output></span>
+            <input id="qrY" type="range" min="0" max="100" step="1" value="50">
+          </label>
+          <label class="field">
+            <span>干擾強度 <output id="interferenceLabel">35%</output></span>
+            <input id="interference" type="range" min="0" max="100" step="1" value="35">
+          </label>
+          <label class="field">
+            <span>噪點 <output id="noiseLabel">18%</output></span>
+            <input id="noise" type="range" min="0" max="200" step="1" value="18">
+          </label>
+          <label class="field">
+            <span>網格線 <output id="gridLabel">14%</output></span>
+            <input id="grid" type="range" min="0" max="200" step="1" value="14">
+          </label>
+          <label class="field">
+            <span>嵌入質感 <output id="embedLabel">18%</output></span>
+            <input id="embed" type="range" min="0" max="200" step="1" value="18">
+          </label>
+          <label class="field">
+            <span>遮擋貼圖</span>
+            <select id="sticker">
+              <option value="none">無</option>
+              <option value="heart">愛心</option>
+              <option value="circle">圓形</option>
+              <option value="star">星形</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>貼圖大小 <output id="stickerSizeLabel">0%</output></span>
+            <input id="stickerSize" type="range" min="0" max="18" step="1" value="0">
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="downloadBtn" class="primary" type="button">下載 PNG</button>
+          <button id="resetBtn" class="secondary" type="button">重設</button>
+        </div>
+      </section>
+
+      <section class="preview-panel" aria-label="QR 合成預覽">
+        <div class="preview-header">
+          <div>
+            <p class="eyebrow">Live Preview</p>
+            <h2>合成預覽</h2>
+          </div>
+          <div id="statusBadge" class="status-badge">可掃描</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="qrCanvas" width="900" height="900" aria-label="生成的 QR 合成圖"></canvas>
+        </div>
+        <p id="message" class="message" role="status">上傳背景照片後，系統會自動找一個較不顯眼的位置。</p>
+      </section>
+    </main>
+  </body>
+</html>
