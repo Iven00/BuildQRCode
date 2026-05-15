@@ -129,6 +129,21 @@ test("downloadFilename chooses the right PNG name", () => {
   assert.equal(core.downloadFilename(true), "camouflaged-qr-photo.png");
 });
 
+test("downloadPickerOptions opens a PNG save dialog in Downloads", () => {
+  assert.deepEqual(core.downloadPickerOptions(false), {
+    suggestedName: "custom-qr-code.png",
+    startIn: "downloads",
+    types: [
+      {
+        description: "PNG image",
+        accept: { "image/png": [".png"] },
+      },
+    ],
+  });
+
+  assert.equal(core.downloadPickerOptions(true).suggestedName, "camouflaged-qr-photo.png");
+});
+
 test("sanitizeEffectControls clamps visual interference settings", () => {
   assert.deepEqual(core.sanitizeEffectControls({ interference: -5, noise: 220, grid: 240, embed: 260, sticker: "heart", stickerSize: 30 }), {
     interference: 0,

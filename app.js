@@ -490,25 +490,54 @@
     loadPhotoFromUrl("assets/bg-photo-2.png");
   }
 
-  function downloadPng() {
+  function canvasToPngBlob() {
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), "image/png");
+    });
+  }
+
+  function triggerDownload(blob) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.download = core.downloadFilename(Boolean(photoImage));
+    link.href = url;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function saveWithPicker(blob) {
+    const handle = await window.showSaveFilePicker(core.downloadPickerOptions(Boolean(photoImage)));
+    const writable = await handle.createWritable();
+    await writable.write(blob);
+    await writable.close();
+  }
+
+  async function downloadPng() {
     if (!hasQr) return;
-    canvas.toBlob((blob) => {
+    const blob = await canvasToPngBlob();
       if (!blob) {
         message.textContent = "PNG 產生失敗，請重新整理後再試一次。";
         return;
       }
 
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.download = core.downloadFilename(Boolean(photoImage));
-      link.href = url;
-      link.style.display = "none";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      message.textContent = "PNG 已送出下載。";
-    }, "image/png");
+    if (typeof window.showSaveFilePicker === "function") {
+      try {
+        await saveWithPicker(blob);
+        message.textContent = "PNG 已儲存。";
+        return;
+      } catch (error) {
+        if (error && error.name === "AbortError") {
+          message.textContent = "已取消存檔。";
+          return;
+        }
+      }
+    }
+
+    triggerDownload(blob);
+    message.textContent = "PNG 已送出下載。";
   }
 
   function savePngToServer(filename) {

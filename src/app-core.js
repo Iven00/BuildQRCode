@@ -170,6 +170,19 @@
     return hasPhoto ? "camouflaged-qr-photo.png" : "custom-qr-code.png";
   }
 
+  function downloadPickerOptions(hasPhoto) {
+    return {
+      suggestedName: downloadFilename(hasPhoto),
+      startIn: "downloads",
+      types: [
+        {
+          description: "PNG image",
+          accept: { "image/png": [".png"] },
+        },
+      ],
+    };
+  }
+
   function sanitizeEffectControls(controls) {
     const incoming = controls || {};
     const stickerNames = ["none", "heart", "circle", "star"];
@@ -191,6 +204,7 @@
     clampPlacement,
     clamp,
     downloadFilename,
+    downloadPickerOptions,
     findBestPlacement,
     getShapeMetrics,
     isFinderPatternModule,
